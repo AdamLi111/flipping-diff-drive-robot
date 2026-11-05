@@ -7,6 +7,8 @@
   <maintainer email="lhc2032520067@gmail.com">AdamLi111</maintainer>
   <license>TODO: License declaration</license>
 
+  <exec_depend>ros_gz_sim</exec_depend>
+
   <test_depend>ament_copyright</test_depend>
   <test_depend>ament_flake8</test_depend>
   <test_depend>ament_mypy</test_depend>

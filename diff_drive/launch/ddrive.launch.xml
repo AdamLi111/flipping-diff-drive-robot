@@ -1,0 +1,10 @@
+<launch>
+  <!-- Let Gazebo resolve model:// URIs (e.g. model://jersey_barrier) from this package -->
+  <append_env name="GZ_SIM_RESOURCE_PATH" value="$(find-pkg-share diff_drive)/models"/>
+
+  <!-- Start Gazebo (server + GUI) with the ddrive world, running immediately (-r) -->
+  <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
+    <arg name="gz_args" value="-r $(find-pkg-share diff_drive)/worlds/ddrive.world.sdf"/>
+    <arg name="on_exit_shutdown" value="true"/>
+  </include>
+</launch>
