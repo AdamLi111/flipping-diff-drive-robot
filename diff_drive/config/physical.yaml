@@ -1,0 +1,10 @@
+/**:
+  ros__parameters:
+    body_length: 1.0
+    body_width: 0.6
+    body_height: 0.4
+    body_mass: 3.0
+    wheel_radius: 0.5
+    wheel_width: 0.1
+    wheel_mass: 1.0
+    caster_mass: 0.5
