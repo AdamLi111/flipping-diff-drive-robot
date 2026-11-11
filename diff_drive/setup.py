@@ -37,6 +37,7 @@ setup(
     },
     entry_points={
         'console_scripts': [
+            'flip = diff_drive.flip:main',
         ],
     },
 )

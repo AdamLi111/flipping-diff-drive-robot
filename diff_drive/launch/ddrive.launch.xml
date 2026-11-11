@@ -29,4 +29,10 @@
   <!-- Spawn the robot -->
   <node pkg="ros_gz_sim" exec="create"
         args="-topic robot_description -name ddrive -z 0.51"/>
+
+  <!-- Drive back and forth, flipping at each reversal. Uses sim time so that the
+       period is in simulated seconds even when Gazebo runs slower than real time. -->
+  <node pkg="diff_drive" exec="flip">
+    <param name="use_sim_time" value="true"/>
+  </node>
 </launch>
