@@ -14,6 +14,8 @@ setup(
         ('share/' + package_name, ['package.xml']),
         ('share/' + package_name + '/launch', glob('launch/*.launch.xml')),
         ('share/' + package_name + '/worlds', glob('worlds/*.sdf')),
+        ('share/' + package_name + '/urdf', glob('urdf/*.xacro')),
+        ('share/' + package_name + '/config', glob('config/*')),
         ('share/' + package_name + '/models/jersey_barrier',
             glob('models/jersey_barrier/model.*')),
         ('share/' + package_name + '/models/jersey_barrier/meshes',
