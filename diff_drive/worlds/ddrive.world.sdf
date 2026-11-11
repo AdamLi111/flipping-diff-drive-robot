@@ -154,6 +154,7 @@
     <include>
       <uri>https://fuel.gazebosim.org/1.0/OpenRobotics/models/walking person/3</uri>
       <name>person_walking</name>
+      <static>true</static>
       <pose>-2.3332417663333391 -4.4783096988455622 0 0 0 0</pose>
     </include>
     <include>
