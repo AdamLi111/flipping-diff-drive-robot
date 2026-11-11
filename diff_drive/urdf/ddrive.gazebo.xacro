@@ -1,0 +1,62 @@
+<?xml version="1.0"?>
+<!-- Gazebo-specific extensions for the ddrive robot.
+     Included by ddrive.urdf.xacro only when gazebo:=true. -->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===================== Parameters ===================== -->
+  <xacro:property name="gz_yaml" value="${xacro.load_yaml('$(find diff_drive)/config/physical.yaml')}"/>
+  <xacro:property name="gz_p" value="${gz_yaml['/**']['ros__parameters']}"/>
+
+  <!-- Distance between the wheel centers -->
+  <xacro:property name="gz_wheel_separation" value="${gz_p['body_width'] + gz_p['wheel_width']}"/>
+  <xacro:property name="gz_wheel_radius" value="${gz_p['wheel_radius']}"/>
+
+  <!-- ===================== Casters: frictionless ===================== -->
+  <xacro:macro name="frictionless_caster" params="position">
+    <gazebo reference="${position}_caster_joint">
+      <preserveFixedJoint>true</preserveFixedJoint>
+    </gazebo>
+    <gazebo reference="${position}_caster">
+      <mu1>0.0</mu1>
+      <mu2>0.0</mu2>
+    </gazebo>
+  </xacro:macro>
+
+  <xacro:frictionless_caster position="top"/>
+  <xacro:frictionless_caster position="bottom"/>
+
+  <!-- ===================== Wheels: grippy ===================== -->
+  <gazebo reference="left_wheel">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+  <gazebo reference="right_wheel">
+    <mu1>1.0</mu1>
+    <mu2>1.0</mu2>
+  </gazebo>
+
+  <!-- ===================== Plugins ===================== -->
+  <gazebo>
+    <!-- Converts /cmd_vel into wheel velocities; publishes /odom and the odom -> base_link tf -->
+    <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>${gz_wheel_separation}</wheel_separation>
+      <wheel_radius>${gz_wheel_radius}</wheel_radius>
+      <topic>/cmd_vel</topic>
+      <odom_topic>/odom</odom_topic>
+      <tf_topic>/tf</tf_topic>
+      <frame_id>odom</frame_id>
+      <child_frame_id>base_link</child_frame_id>
+      <odom_publish_frequency>30</odom_publish_frequency>
+    </plugin>
+
+    <!-- Publishes the wheel joint angles -->
+    <plugin filename="gz-sim-joint-state-publisher-system" name="gz::sim::systems::JointStatePublisher">
+      <topic>/joint_states</topic>
+      <joint_name>left_wheel_joint</joint_name>
+      <joint_name>right_wheel_joint</joint_name>
+    </plugin>
+  </gazebo>
+
+</robot>

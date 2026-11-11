@@ -1,0 +1,135 @@
+<?xml version="1.0"?>
+<robot name="ddrive" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <!-- ===================== Arguments ===================== -->
+  <xacro:arg name="gazebo" default="false"/>
+
+  <!-- ===================== Parameters ===================== -->
+  <xacro:property name="yaml" value="${xacro.load_yaml('$(find diff_drive)/config/physical.yaml')}"/>
+  <xacro:property name="p" value="${yaml['/**']['ros__parameters']}"/>
+
+  <xacro:property name="body_length" value="${p['body_length']}"/>
+  <xacro:property name="body_width" value="${p['body_width']}"/>
+  <xacro:property name="body_height" value="${p['body_height']}"/>
+  <xacro:property name="body_mass" value="${p['body_mass']}"/>
+  <xacro:property name="wheel_radius" value="${p['wheel_radius']}"/>
+  <xacro:property name="wheel_width" value="${p['wheel_width']}"/>
+  <xacro:property name="wheel_mass" value="${p['wheel_mass']}"/>
+  <xacro:property name="caster_mass" value="${p['caster_mass']}"/>
+
+  <!-- Derived dimensions -->
+  <!-- Gap between the body's bottom face and the ground -->
+  <xacro:property name="caster_radius" value="${(wheel_radius - body_height / 2) / 2}"/>
+  <!-- Wheels is just outside the body's sides -->
+  <xacro:property name="wheel_y" value="${body_width / 2 + wheel_width / 2}"/>
+  <!-- Wheel axle at the front of the body -->
+  <xacro:property name="wheel_x" value="${body_length / 2}"/>
+  <!-- Casters at the rear -->
+  <xacro:property name="caster_x" value="${-body_length / 2 + caster_radius}"/>
+  <xacro:property name="caster_z" value="${body_height / 2 + caster_radius}"/>
+
+  <!-- ===================== Materials  ===================== -->
+  <material name="body_blue"><color rgba="0.1 0.3 0.8 1.0"/></material>
+  <material name="wheel_black"><color rgba="0.1 0.1 0.1 1.0"/></material>
+  <material name="caster_gray"><color rgba="0.6 0.6 0.6 1.0"/></material>
+
+  <!-- ===================== Links ===================== -->
+  <!-- BEGIN CITATION [2]-->
+  <xacro:macro name="box_link" params="name x y z mass material">
+    <link name="${name}">
+      <visual>
+        <geometry><box size="${x} ${y} ${z}"/></geometry>
+        <material name="${material}"/>
+      </visual>
+      <collision>
+        <geometry><box size="${x} ${y} ${z}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="${mass}"/>
+        <inertia ixx="${mass * (y*y + z*z) / 12}" ixy="0" ixz="0"
+                 iyy="${mass * (x*x + z*z) / 12}" iyz="0"
+                 izz="${mass * (x*x + y*y) / 12}"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <!-- URDF cylinders -->
+  <xacro:macro name="cylinder_link" params="name radius length mass material rpy">
+    <link name="${name}">
+      <visual>
+        <origin xyz="0 0 0" rpy="${rpy}"/>
+        <geometry><cylinder radius="${radius}" length="${length}"/></geometry>
+        <material name="${material}"/>
+      </visual>
+      <collision>
+        <origin xyz="0 0 0" rpy="${rpy}"/>
+        <geometry><cylinder radius="${radius}" length="${length}"/></geometry>
+      </collision>
+      <inertial>
+        <origin xyz="0 0 0" rpy="${rpy}"/>
+        <mass value="${mass}"/>
+        <inertia ixx="${mass * (3 * radius*radius + length*length) / 12}" ixy="0" ixz="0"
+                 iyy="${mass * (3 * radius*radius + length*length) / 12}" iyz="0"
+                 izz="${mass * radius*radius / 2}"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+
+  <xacro:macro name="sphere_link" params="name radius mass material">
+    <link name="${name}">
+      <visual>
+        <geometry><sphere radius="${radius}"/></geometry>
+        <material name="${material}"/>
+      </visual>
+      <collision>
+        <geometry><sphere radius="${radius}"/></geometry>
+      </collision>
+      <inertial>
+        <mass value="${mass}"/>
+        <inertia ixx="${2 * mass * radius*radius / 5}" ixy="0" ixz="0"
+                 iyy="${2 * mass * radius*radius / 5}" iyz="0"
+                 izz="${2 * mass * radius*radius / 5}"/>
+      </inertial>
+    </link>
+  </xacro:macro>
+  <!-- END CITATION [2]-->
+
+  <!-- wheel and the joint attaching it to the body -->
+  <xacro:macro name="wheel" params="side y_sign">
+    <xacro:cylinder_link name="${side}_wheel" radius="${wheel_radius}" length="${wheel_width}"
+                         mass="${wheel_mass}" material="wheel_black" rpy="${pi/2} 0 0"/>
+    <joint name="${side}_wheel_joint" type="continuous">
+      <parent link="base_link"/>
+      <child link="${side}_wheel"/>
+      <origin xyz="${wheel_x} ${y_sign * wheel_y} 0" rpy="0 0 0"/>
+      <axis xyz="0 1 0"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- caster -->
+  <xacro:macro name="caster" params="position z_sign">
+    <xacro:sphere_link name="${position}_caster" radius="${caster_radius}"
+                       mass="${caster_mass}" material="caster_gray"/>
+    <joint name="${position}_caster_joint" type="fixed">
+      <parent link="base_link"/>
+      <child link="${position}_caster"/>
+      <origin xyz="${caster_x} 0 ${z_sign * caster_z}" rpy="0 0 0"/>
+    </joint>
+  </xacro:macro>
+
+  <!-- base_link as the body's center -->
+  <xacro:box_link name="base_link" x="${body_length}" y="${body_width}" z="${body_height}"
+                  mass="${body_mass}" material="body_blue"/>
+
+  <xacro:wheel side="left" y_sign="1"/>
+  <xacro:wheel side="right" y_sign="-1"/>
+
+  <xacro:caster position="top" z_sign="1"/>
+  <xacro:caster position="bottom" z_sign="-1"/>
+
+  <!-- ===================== Gazebo extensions ===================== -->
+  <xacro:if value="$(arg gazebo)">
+    <xacro:include filename="$(find diff_drive)/urdf/ddrive.gazebo.xacro"/>
+  </xacro:if>
+
+</robot>

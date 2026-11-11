@@ -2,9 +2,31 @@
   <!-- Let Gazebo resolve model:// URIs (e.g. model://jersey_barrier) from this package -->
   <append_env name="GZ_SIM_RESOURCE_PATH" value="$(find-pkg-share diff_drive)/models"/>
 
-  <!-- Start Gazebo (server + GUI) with the ddrive world, running immediately (-r) -->
-  <include file="$(find-pkg-share ros_gz_sim)/launch/gz_sim.launch.py">
-    <arg name="gz_args" value="-r $(find-pkg-share diff_drive)/worlds/ddrive.world.sdf"/>
-    <arg name="on_exit_shutdown" value="true"/>
+  <!-- Gazebo server and the ros_gz_bridge -->
+  <gz_server
+    world_sdf_file="$(find-pkg-share diff_drive)/worlds/ddrive.world.sdf"
+    container_name="ddrive_container"
+    create_own_container="True"
+    use_composition="True"
+    verbosity_level="2"/>
+  <ros_gz_bridge
+    bridge_name="ddrive_bridge"
+    config_file="$(find-pkg-share diff_drive)/config/ddrive_bridge.yaml"
+    container_name="ddrive_container"
+    create_own_container="False"
+    use_composition="True"/>
+
+  <!-- Gazebo GUI -->
+  <executable cmd="gz sim -g" output="screen" on_exit="shutdown"/>
+
+  <!-- robot_state_publisher -->
+  <include file="$(find-pkg-share diff_drive)/launch/ddrive_rviz.launch.xml">
+    <arg name="view_only" value="false"/>
+    <arg name="gazebo" value="true"/>
+    <arg name="use_sim_time" value="true"/>
   </include>
+
+  <!-- Spawn the robot -->
+  <node pkg="ros_gz_sim" exec="create"
+        args="-topic robot_description -name ddrive -z 0.51"/>
 </launch>
