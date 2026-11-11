@@ -19,16 +19,16 @@ class Flip(Node):
         frequency = self.get_parameter('frequency').get_parameter_value().double_value
 
         # create publisher and subscriber
-        self._pub = self.create_publisher(Twist, 
-                                          'cmd_vel', 
+        self._pub = self.create_publisher(Twist,
+                                          'cmd_vel',
                                           10)
-        self._odom_sub = self.create_subscription(Odometry, 
-                                                  'odom', 
+        self._odom_sub = self.create_subscription(Odometry,
+                                                  'odom',
                                                   self._odom_callback, 10)
 
         # timer
         self._start: Time | None = None
-        self._timer = self.create_timer(1.0 / frequency, 
+        self._timer = self.create_timer(1.0 / frequency,
                                         self._timer_callback)
 
     def _odom_callback(self, _msg: Odometry) -> None:
